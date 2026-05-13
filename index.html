@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDR Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #0d1117; /* Darker blue close to black */
+            color: #ffffff;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #ff9800; /* Orange */
+        }
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .filter select {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ff9800;
+            background-color: #161b22; /* Slightly lighter dark */
+            color: #ffffff;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .dashboard-card {
+            background: #101820; /* Dark card background */
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            color: #ffffff;
+        }
+        .metric {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            margin-top: 20px;
+            height: 300px;
+        }
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffb74d;
+        }
+        .metric-label {
+            color: #cfd8dc;
+        }
+        .dashboard-card h2 {
+            color: #ff9800;
+            margin-bottom: 15px;
+        }
+        .chart-placeholder {
+            height: 200px;
+            background: #161b22;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+        .source-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            color: #ffffff;
+        }
+        .source-table th, .source-table td {
+            border: 1px solid #212930;
+            padding: 8px;
+            text-align: left;
+        }
+        .source-table th {
+            background-color: #0d1117;
+            color: #ffffff;
+        }
+        .source-table tbody tr:nth-child(even) {
+            background-color: #ffcc80; /* Light orange */
+        }
+        .source-table tbody tr:nth-child(odd) {
+            background-color: #ffb74d; /* Medium orange */
+        }
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .filters {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SDR Dashboard — New Meetings Booked & No-Shows</h1>
+        <p>Track your SDR metrics: show-up rate, closed lost, new meetings booked, re-engage</p>
+    </div>
+
+    <div class="filters">
+        <div class="filter">
+            <label for="owner-filter">Filter by Deal Owner:</label>
+            <select id="owner-filter">
+                <option value="all">All Owners</option>
+            </select>
+        </div>
+        <div class="filter">
+            <label for="source-filter">Filter by Source:</label>
+            <select id="source-filter">
+                <option value="all">All Sources</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Dashboard 1: New Meetings Booked & No-Shows -->
+        <div class="dashboard-card">
+            <h2>Core SDR Metrics (NMB Filtered)</h2>
+            <div class="metric">
+                <div class="metric-value" id="meetings-booked">299</div>
+                <div class="metric-label">Meetings Booked</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="no-shows">9</div>
+                <div class="metric-label">No-Shows</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="show-up-rate">97.1%</div>
+                <div class="metric-label">Show-Up Rate</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="closed-lost-tof">238</div>
+                <div class="metric-label">Closed Lost TOF</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="re-engage-queue">931</div>
+                <div class="metric-label">Re-Engage Queue</div>
+            </div>
+            <div class="chart-container">
+                <canvas id="metricsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Source Quality -->
+        <div class="dashboard-card">
+            <h2>Source Quality Scorecard</h2>
+            <div class="chart-container">
+                <canvas id="sourceChart"></canvas>
+            </div>
+            <table class="source-table" id="source-table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>NMB Leads</th>
+                        <th>Meetings</th>
+                        <th>Meeting Rate</th>
+                        <th>TOF Lost</th>
+                        <th>TOF Rate</th>
+                    </tr>
+                </thead>
+                <tbody id="source-tbody">
+                    <!-- Data will be populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Mock data with owners added
+        const mockData = [
+            { source: 'Imported For Cold Calling', owner: 'Sage Flores', nmb: 318, meetings: 154, tof: 66 },
+            { source: 'Meta Ads', owner: 'Sage Flores', nmb: 590, meetings: 89, tof: 102 },
+            { source: 'Twitter Ads', owner: 'Scout Reeves', nmb: 196, meetings: 4, tof: 4 },
+            { source: 'Direct Traffic', owner: 'Sage Flores', nmb: 159, meetings: 8, tof: 8 },
+            { source: 'Meta Ads - Deal IG', owner: 'Sage Flores', nmb: 35, meetings: 12, tof: 14 },
+            { source: 'Referral', owner: 'Scout Reeves', nmb: 39, meetings: 5, tof: 7 },
+            { source: 'Reddit Ads', owner: 'Scout Reeves', nmb: 38, meetings: 0, tof: 0 },
+        ];
+
+        const owners = [...new Set(mockData.map(item => item.owner))];
+
+        // Populate filters
+        const ownerFilter = document.getElementById('owner-filter');
+        owners.forEach(owner => {
+            const option = document.createElement('option');
+            option.value = owner;
+            option.textContent = owner;
+            ownerFilter.appendChild(option);
+        });
+
+        const sourceFilter = document.getElementById('source-filter');
+        const sources = [...new Set(mockData.map(item => item.source))];
+        sources.forEach(source => {
+            const option = document.createElement('option');
+            option.value = source;
+            option.textContent = source;
+            sourceFilter.appendChild(option);
+        });
+
+        // Function to update table and metrics
+        function updateDashboard(filteredData) {
+            const tbody = document.getElementById('source-tbody');
+            tbody.innerHTML = '';
+
+            let totalMeetings = 0;
+            let totalNoShows = 0;
+            let totalTof = 0;
+            let totalReengage = 0;
+
+            filteredData.forEach(item => {
+                const row = document.createElement('tr');
+                const meetingRate = item.nmb > 0 ? ((item.meetings / item.nmb) * 100).toFixed(1) + '%' : '0%';
+                const tofRate = item.nmb > 0 ? ((item.tof / item.nmb) * 100).toFixed(1) + '%' : '0%';
+                row.innerHTML = `
+                    <td>${item.source}</td>
+                    <td>${item.nmb}</td>
+                    <td>${item.meetings}</td>
+                    <td>${meetingRate}</td>
+                    <td>${item.tof}</td>
+                    <td>${tofRate}</td>
+                `;
+                tbody.appendChild(row);
+
+                totalMeetings += item.meetings;
+                totalTof += item.tof;
+                // Assuming no-shows and re-engage are not in this data, keep static or calculate
+            });
+
+            // Update metrics (simplified, assuming no-shows and re-engage are global)
+            document.getElementById('meetings-booked').textContent = totalMeetings;
+            document.getElementById('no-shows').textContent = '9'; // Static for now
+            const showUpRate = totalMeetings > 0 ? ((totalMeetings / (totalMeetings + 9)) * 100).toFixed(1) + '%' : '0%';
+            document.getElementById('show-up-rate').textContent = showUpRate;
+            document.getElementById('closed-lost-tof').textContent = totalTof;
+            document.getElementById('re-engage-queue').textContent = '931'; // Static
+        }
+
+        // Initial load
+        updateDashboard(mockData);
+
+        // Create charts
+        const metricsCtx = document.getElementById('metricsChart').getContext('2d');
+        const metricsChart = new Chart(metricsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Meetings Booked', 'No-Shows', 'Closed Lost TOF', 'Re-Engage Queue'],
+                datasets: [{
+                    label: 'Count',
+                    data: [299, 9, 238, 931],
+                    backgroundColor: '#ffb74d',
+                    borderColor: '#ff9800',
+                    borderWidth: 1,
+                    hoverBackgroundColor: '#ffd54f'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#ffffff'
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#ffffff'
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        }
+                    }
+                }
+            }
+        });
+
+        const sourceCtx = document.getElementById('sourceChart').getContext('2d');
+        const sourceChart = new Chart(sourceCtx, {
+            type: 'bar',
+            data: {
+                labels: mockData.map(item => item.source),
+                datasets: [{
+                    label: 'Meeting Rate (%)',
+                    data: mockData.map(item => item.nmb > 0 ? (item.meetings / item.nmb) * 100 : 0),
+                    backgroundColor: '#4dd0e1',
+                    borderColor: '#26c6da',
+                    borderWidth: 1,
+                    hoverBackgroundColor: '#80deea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#ffffff'
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: '#ffffff'
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Update charts on filter change
+        function updateCharts(filteredData) {
+            metricsChart.data.datasets[0].data = [
+                filteredData.reduce((sum, item) => sum + item.meetings, 0),
+                9, // Static
+                filteredData.reduce((sum, item) => sum + item.tof, 0),
+                931 // Static
+            ];
+            metricsChart.update();
+
+            sourceChart.data.labels = filteredData.map(item => item.source);
+            sourceChart.data.datasets[0].data = filteredData.map(item => item.nmb > 0 ? (item.meetings / item.nmb) * 100 : 0);
+            sourceChart.update();
+        }
+
+        // Event listeners for filters
+        ownerFilter.addEventListener('change', () => {
+            const selectedOwner = ownerFilter.value;
+            const filtered = selectedOwner === 'all' ? mockData : mockData.filter(item => item.owner === selectedOwner);
+            updateDashboard(filtered);
+            updateCharts(filtered);
+        });
+
+        sourceFilter.addEventListener('change', () => {
+            const selectedSource = sourceFilter.value;
+            const filtered = selectedSource === 'all' ? mockData : mockData.filter(item => item.source === selectedSource);
+            updateDashboard(filtered);
+            updateCharts(filtered);
+        });
+    </script>
+</body>
+</html>

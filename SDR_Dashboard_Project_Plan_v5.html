@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SDR Dashboard — Project Plan v5</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#F5F3EE; --surface:#FDFCF9; --border:#E0DDDA; --border-mid:#C8C5C0;
+    --text:#1A1916; --text-mid:#6B6864; --text-light:#9E9C99;
+    --purple:#534AB7; --purple-bg:#EEEDFE; --purple-text:#3C3489;
+    --teal:#0F6E56; --teal-bg:#E1F5EE; --teal-text:#085041;
+    --amber:#854F0B; --amber-bg:#FAEEDA; --amber-text:#633806;
+    --red:#A32D2D; --red-bg:#FCEBEB; --red-text:#791F1F;
+    --green:#3B6D11; --green-bg:#EAF3DE; --green-text:#27500A;
+    --coral:#993C1D; --coral-bg:#FAECE7; --coral-text:#712B13;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;}
+  .page{max-width:960px;margin:0 auto;padding:48px 32px 80px;}
+  code{font-family:'DM Mono',monospace;font-size:11px;background:var(--bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border);}
+
+  /* Header */
+  .header{margin-bottom:40px;border-bottom:1px solid var(--border);padding-bottom:28px;}
+  .eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-light);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;}
+  .header h1{font-size:30px;font-weight:600;margin-bottom:6px;}
+  .header p{font-size:14px;color:var(--text-mid);margin-bottom:16px;}
+  .chips{display:flex;gap:16px;flex-wrap:wrap;}
+  .chip{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-mid);display:flex;align-items:center;gap:5px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--border-mid);display:inline-block;}
+
+  /* Section */
+  .section{margin-bottom:44px;}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .sec-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-light);width:20px;flex-shrink:0;}
+  .sec-hd h2{font-size:17px;font-weight:600;}
+  .sec-note{font-size:13px;color:var(--text-mid);margin-bottom:16px;margin-top:-8px;}
+
+  /* Callout */
+  .callout{border-left:3px solid;border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:12px;}
+  .callout-label{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}
+  .callout-text{font-size:13px;line-height:1.5;}
+  .c-purple{background:var(--purple-bg);border-color:var(--purple);}  .c-purple .callout-label{color:var(--purple-text);}
+  .c-teal{background:var(--teal-bg);border-color:var(--teal);}       .c-teal .callout-label{color:var(--teal-text);}
+  .c-amber{background:var(--amber-bg);border-color:var(--amber);}    .c-amber .callout-label{color:var(--amber-text);}
+  .c-red{background:var(--red-bg);border-color:var(--red);}          .c-red .callout-label{color:var(--red-text);}
+  .c-green{background:var(--green-bg);border-color:var(--green);}    .c-green .callout-label{color:var(--green-text);}
+
+  /* Metrics */
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px;}
+  .metric{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .metric-label{font-size:11px;color:var(--text-mid);margin-bottom:4px;}
+  .metric-value{font-size:24px;font-weight:600;}
+  .metric-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);margin-top:2px;}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  th{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg);}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  .mono{font-family:'DM Mono',monospace;font-size:11px;color:var(--purple);}
+  .rate-hi{color:var(--green);font-weight:600;}
+  .rate-md{color:var(--amber);font-weight:600;}
+  .rate-lo{color:var(--text-light);}
+  .rate-bad{color:var(--red);font-weight:600;}
+
+  /* Bar inside cell */
+  .bar-cell{display:flex;align-items:center;gap:8px;}
+  .bar-bg{flex:1;height:8px;background:var(--border);border-radius:2px;min-width:50px;}
+  .bar-fill{height:8px;border-radius:2px;}
+  .bar-val{font-size:11px;font-weight:600;min-width:34px;}
+
+  /* Stage pill */
+  .pill{display:inline-block;font-size:10px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:4px;border:1px solid var(--border-mid);color:var(--text-mid);margin:2px 2px 2px 0;}
+  .pill-green{background:var(--green-bg);color:var(--green-text);border-color:#97C459;}
+  .pill-red{background:var(--red-bg);color:var(--red-text);border-color:#E27070;}
+  .pill-amber{background:var(--amber-bg);color:var(--amber-text);border-color:#EF9F27;}
+  .pill-purple{background:var(--purple-bg);color:var(--purple-text);border-color:#AFA9EC;}
+  .pill-teal{background:var(--teal-bg);color:var(--teal-text);border-color:#5DCAA5;}
+
+  /* Dashboard cards */
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+  .dash-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px 16px;}
+  .dash-badge{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;}
+  .dash-name{font-size:14px;font-weight:600;margin-bottom:5px;}
+  .dash-desc{font-size:12px;color:var(--text-mid);line-height:1.5;margin-bottom:8px;}
+  .dash-cols-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);margin-bottom:4px;}
+  .badge-red{background:var(--red-bg);color:var(--red-text);}
+  .badge-purple{background:var(--purple-bg);color:var(--purple-text);}
+  .badge-teal{background:var(--teal-bg);color:var(--teal-text);}
+  .badge-amber{background:var(--amber-bg);color:var(--amber-text);}
+
+  /* Build order */
+  .build-order{display:flex;flex-direction:column;}
+  .build-step{display:grid;grid-template-columns:36px 1fr;}
+  .build-left{display:flex;flex-direction:column;align-items:center;}
+  .build-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;flex-shrink:0;}
+  .build-line{width:1px;background:var(--border);flex:1;min-height:14px;margin:3px 0;}
+  .build-step:last-child .build-line{display:none;}
+  .build-content{padding:0 0 20px 12px;}
+  .build-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .build-desc{font-size:12px;color:var(--text-mid);line-height:1.5;}
+  .btag{font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;display:inline-block;margin-left:6px;vertical-align:middle;}
+  .n-purple{background:var(--purple-bg);color:var(--purple-text);border:1px solid #AFA9EC;}
+  .n-teal{background:var(--teal-bg);color:var(--teal-text);border:1px solid #5DCAA5;}
+  .n-amber{background:var(--amber-bg);color:var(--amber-text);border:1px solid #EF9F27;}
+  .n-green{background:var(--green-bg);color:var(--green-text);border:1px solid #97C459;}
+  .n-coral{background:var(--coral-bg);color:var(--coral-text);border:1px solid #F0997B;}
+
+  /* Skills */
+  .skill-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;}
+  .skill-hd{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg);}
+  .skill-fn{font-family:'DM Mono',monospace;font-size:12px;color:var(--purple);font-weight:500;}
+  .skill-title{font-size:13px;font-weight:600;}
+  .skill-body{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .sk-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+  .sk-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+  .sk-list li{font-size:12px;color:var(--text-mid);padding-left:12px;position:relative;line-height:1.5;}
+  .sk-list li::before{content:'→';position:absolute;left:0;color:var(--border-mid);}
+  .sk-prompt{background:var(--bg);border-radius:6px;padding:10px 12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text);line-height:1.6;border:1px solid var(--border);}
+  .sk-plabel{font-size:11px;color:var(--text-mid);margin-bottom:6px;}
+  .sk-note{font-size:11px;color:var(--text-light);margin-top:8px;line-height:1.5;}
+
+  /* Phase */
+  .phase{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+  .phase-hd{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);}
+  .phase-wk{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-light);}
+  .phase-name{font-size:14px;font-weight:600;}
+  .phase-tag{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;white-space:nowrap;}
+  .phase-body{padding:14px 18px;}
+  .task-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .task{display:grid;grid-template-columns:15px 1fr auto;align-items:start;gap:10px;}
+  .task-check{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--border-mid);flex-shrink:0;margin-top:2px;}
+  .task-label{font-size:13px;line-height:1.4;}
+  .task-label span{font-size:11px;color:var(--text-mid);display:block;margin-top:2px;line-height:1.5;}
+  .task-owner{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);white-space:nowrap;}
+  .task-skill{font-family:'DM Mono',monospace;font-size:10px;color:var(--purple-text);background:var(--purple-bg);padding:1px 6px;border-radius:3px;white-space:nowrap;}
+  .tag-green{background:var(--green-bg);color:var(--green-text);}
+  .tag-purple{background:var(--purple-bg);color:var(--purple-text);}
+  .tag-amber{background:var(--amber-bg);color:var(--amber-text);}
+  .tag-teal{background:var(--teal-bg);color:var(--teal-text);}
+  .tag-coral{background:var(--coral-bg);color:var(--coral-text);}
+
+  /* Flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;align-items:start;margin-bottom:16px;}
+  .flow-step{text-align:center;position:relative;padding:0 8px;}
+  .flow-step:not(:last-child)::after{content:'→';position:absolute;right:-6px;top:17px;font-size:14px;color:var(--border-mid);}
+  .flow-bubble{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;margin:0 auto 8px;border:1.5px solid;}
+  .flow-name{font-size:11px;font-weight:600;margin-bottom:2px;}
+  .flow-sub{font-size:10px;color:var(--text-light);line-height:1.4;}
+  .fb-purple{background:var(--purple-bg);color:var(--purple-text);border-color:#AFA9EC;}
+  .fb-teal{background:var(--teal-bg);color:var(--teal-text);border-color:#5DCAA5;}
+  .fb-amber{background:var(--amber-bg);color:var(--amber-text);border-color:#EF9F27;}
+  .fb-green{background:var(--green-bg);color:var(--green-text);border-color:#97C459;}
+
+  .decision-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;}
+  .d-bullet{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+  .d-text{font-size:13px;line-height:1.5;}
+
+  .footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);display:flex;justify-content:space-between;}
+
+  @media(max-width:640px){
+    .dash-grid{grid-template-columns:1fr;}
+    .skill-body{grid-template-columns:1fr;}
+    .flow{grid-template-columns:1fr 1fr;}
+    .phase-hd{grid-template-columns:60px 1fr;}
+    .phase-tag{display:none;}
+    .metric-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <p class="eyebrow">Scale Army · Sales Development Representative · v5</p>
+    <h1>SDR Dashboard — Project Plan</h1>
+    <p>Built from Marketing_2 (3,953 records). Focused on <strong>HS Job</strong> and <strong>HS Deal Stage</strong> — the two columns that define your SDR funnel: what role you're booking meetings for, and where each deal sits.</p>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>Records: 3,953</span>
+      <span class="chip"><span class="dot"></span>Primary filter: HS Job = New Meeting Booked (1,505)</span>
+      <span class="chip"><span class="dot"></span>Columns: HS Job · HS Deal Stage · HS Attribution · Termination Stage</span>
+    </div>
+  </div>
+
+  <!-- Section 1: What HS Job tells you -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">01</span><h2>Understanding HS Job — your primary lens</h2></div>
+    <p class="sec-note">HS Job tells you what role a deal is trying to fill. As an SDR, the job type "New Meeting Booked" is the one you own almost entirely — it's the stage where you're generating the top-of-funnel activity.</p>
+
+    <div class="callout c-purple">
+      <div class="callout-label">Key finding</div>
+      <div class="callout-text"><strong>"New Meeting Booked" (NMB) is the SDR job type.</strong> 1,505 of 3,953 records carry this job name. Of the 368 Meeting Scheduled deals in the data, <strong>300 (82%) are NMB jobs</strong>. All 9 No-show records are NMB. This is your funnel.</div>
+    </div>
+
+    <div class="callout c-amber">
+      <div class="callout-label">Important — NMB job almost never reaches All Sales Status</div>
+      <div class="callout-text">Only 2 NMB records have an All Sales Status (both Buyout). The NMB job is top-of-funnel by design — it generates the meeting, then the deal gets reclassified to a specific role (Cold Caller, SDR, Social Media Manager, etc.) once the AM takes over. <strong>Don't expect All Sales data on NMB records — it won't be there.</strong></div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>HS Job value</th><th>Total records</th><th>SDR's job?</th><th>Where they appear</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>New Meeting Booked</strong></td><td>1,505</td><td><span class="pill pill-green">Yes — primary</span></td><td>Meeting Scheduled, No-show, Re-engage, Closed Lost TOF</td></tr>
+          <tr><td>Cold Caller</td><td>122</td><td><span class="pill pill-amber">Downstream</span></td><td>Mostly in Closed Lost — AM-owned after meeting</td></tr>
+          <tr><td>New Deal</td><td>104</td><td><span class="pill pill-amber">Downstream</span></td><td>27.9% TOF rate — SDR partially responsible</td></tr>
+          <tr><td>Social Media Manager</td><td>84</td><td><span class="pill">No</span></td><td>Recruiter/AM owned</td></tr>
+          <tr><td>SDR</td><td>76</td><td><span class="pill pill-amber">Downstream</span></td><td>Roles being filled — not your SDR activity</td></tr>
+          <tr><td>BDR, Graphic Designer, Video Editor…</td><td>varies</td><td><span class="pill">No</span></td><td>Placement roles — AM/Recruiter territory</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 2: SDR stage numbers -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">02</span><h2>Your SDR numbers — from HS Deal Stage</h2></div>
+    <p class="sec-note">Filtered to the stages you're responsible for. All figures from the full dataset unless noted as NMB-only.</p>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-label">Meetings booked</div>
+        <div class="metric-value" style="color:var(--purple);">368</div>
+        <div class="metric-sub">Meeting Scheduled (300 NMB)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">No-shows</div>
+        <div class="metric-value" style="color:var(--red);">9</div>
+        <div class="metric-sub">all NMB job</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Show-up rate</div>
+        <div class="metric-value" style="color:var(--green);">97.6%</div>
+        <div class="metric-sub">368 ÷ (368 + 9)</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Closed Lost TOF</div>
+        <div class="metric-value" style="color:var(--red);">548</div>
+        <div class="metric-sub">239 are NMB job</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Closed Lost (all)</div>
+        <div class="metric-value" style="color:var(--red);">1,155</div>
+        <div class="metric-sub">TOF + MOF + generic</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Re-engage queue</div>
+        <div class="metric-value" style="color:var(--amber);">1,732</div>
+        <div class="metric-sub">936 are NMB job</div>
+      </div>
+    </div>
+
+    <!-- SDR stages grouping -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:16px;">
+      <p style="font-size:12px;font-weight:600;margin-bottom:10px;">How HS Deal Stage maps to your SDR responsibilities</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--green-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">You own — active work</p>
+          <span class="pill pill-green">Meeting Scheduled</span>
+          <span class="pill pill-green">Links Sent: JD/…</span>
+          <span class="pill pill-green">To Reach Out</span>
+          <span class="pill pill-green">No-show</span>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--amber-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">You monitor — warm pipeline</p>
+          <span class="pill pill-amber">Re-engage</span>
+          <span class="pill pill-amber">Check-in Needed</span>
+          <span class="pill pill-amber">Search Paused</span>
+        </div>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--red-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">You report on — lost</p>
+          <span class="pill pill-red">Closed Lost TOF</span>
+          <span class="pill pill-red">Closed Lost MOF</span>
+          <span class="pill pill-red">Closed Lost</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NMB funnel table -->
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>HS Deal Stage</th><th>All jobs</th><th>NMB job only</th><th>NMB share</th><th>SDR responsibility</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Meeting Scheduled</td><td>368</td><td>300</td><td>81.5%</td><td><span class="pill pill-green">You book this</span></td></tr>
+          <tr><td>No-show</td><td>9</td><td>9</td><td>100%</td><td><span class="pill pill-red">You track this</span></td></tr>
+          <tr><td>Links Sent: JD/Stripe/…</td><td>102</td><td>8</td><td>7.8%</td><td><span class="pill pill-green">You send these</span></td></tr>
+          <tr><td>Re-engage</td><td>1,732</td><td>936</td><td>54%</td><td><span class="pill pill-amber">You work these back</span></td></tr>
+          <tr><td>Closed Lost TOF</td><td>548</td><td>239</td><td>43.6%</td><td><span class="pill pill-red">Your loss rate</span></td></tr>
+          <tr><td>Closed Lost MOF</td><td>328</td><td>5</td><td>1.5%</td><td><span class="pill">AM territory</span></td></tr>
+          <tr><td>Closed Lost (generic)</td><td>279</td><td>0</td><td>0%</td><td><span class="pill">AM territory</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout c-teal">
+      <div class="callout-label">Key insight — Closed Lost MOF is not your problem</div>
+      <div class="callout-text">Only 5 NMB records end in Closed Lost MOF. Once a deal moves past the meeting and gets assigned a real role name, it's AM-owned. <strong>Your Closed Lost number to watch is TOF only: 239 NMB records.</strong> The other 309 TOF losses belong to other job types and are outside your direct control.</div>
+    </div>
+  </div>
+
+  <!-- Section 3: Source quality for NMB -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">03</span><h2>Meeting rate by source — NMB job only</h2></div>
+    <p class="sec-note">Which attribution channels are sending you NMB leads that actually book, and which are padding the re-engage queue. Filtered to New Meeting Booked job records only.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>NMB leads</th>
+            <th>Meetings booked</th>
+            <th>Meeting rate</th>
+            <th>TOF lost</th>
+            <th>TOF rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Imported For Cold Calling</td><td>320</td><td>155</td>
+            <td class="rate-hi">48.4%</td><td>66</td><td class="rate-md">20.6%</td>
+          </tr>
+          <tr>
+            <td>Meta Ads - Deal IG</td><td>35</td><td>12</td>
+            <td class="rate-md">34.3%</td><td>14</td><td class="rate-bad">40.0%</td>
+          </tr>
+          <tr>
+            <td>Meta Ads</td><td>592</td><td>89</td>
+            <td class="rate-md">15.0%</td><td>102</td><td class="rate-md">17.2%</td>
+          </tr>
+          <tr>
+            <td>Referral</td><td>39</td><td>5</td>
+            <td class="rate-lo">12.8%</td><td>7</td><td class="rate-lo">17.9%</td>
+          </tr>
+          <tr>
+            <td>Direct Traffic</td><td>159</td><td>8</td>
+            <td class="rate-lo">5.0%</td><td>8</td><td class="rate-lo">5.0%</td>
+          </tr>
+          <tr>
+            <td>Twitter Ads</td><td>199</td><td>4</td>
+            <td class="rate-lo">2.0%</td><td>4</td><td class="rate-lo">2.0%</td>
+          </tr>
+          <tr>
+            <td>Reddit Ads</td><td>38</td><td>0</td>
+            <td class="rate-lo">0%</td><td>0</td><td class="rate-lo">0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout c-green">
+      <div class="callout-label">Cold calling is 3× better than Meta Ads for NMB</div>
+      <div class="callout-text">Cold calling converts NMB leads to meetings at <strong>48.4%</strong> — three times Meta Ads (15%). Meta Ads sends the most volume (592 NMB leads) but the majority sit in re-engage. If you're choosing where to spend outreach time, cold calling delivers the highest return on NMB deals by a wide margin.</div>
+    </div>
+  </div>
+
+  <!-- Section 4: Dashboard proposals -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">04</span><h2>Dashboard proposals</h2></div>
+    <p class="sec-note">Three dashboards — all filtered primarily to HS Job = New Meeting Booked, with HS Deal Stage as the core metric on each.</p>
+
+    <div class="dash-grid">
+      <div class="dash-card" style="border-top:3px solid var(--purple);">
+        <span class="dash-badge badge-purple">Build first · Daily view</span>
+        <div class="dash-name">New meetings booked & no-shows</div>
+        <p class="dash-desc">Your core SDR scorecard. Tracks Meeting Scheduled count, No-show count, show-up rate, and Links Sent — all filtered to NMB job. Week-over-week trend line. Personal view by HS Deal Owner.</p>
+        <div class="dash-cols-label">Columns used</div>
+        <span class="pill pill-purple">HS Job</span><span class="pill pill-purple">HS Deal Stage</span><span class="pill pill-purple">HS Deal Owner</span><span class="pill pill-purple">HS Attribution</span>
+      </div>
+      <div class="dash-card" style="border-top:3px solid var(--red);">
+        <span class="dash-badge badge-red">Build second · Weekly view</span>
+        <div class="dash-name">Closed Lost TOF tracker</div>
+        <p class="dash-desc">239 NMB records lost at TOF — broken down by attribution source and trended week-over-week. Shows your TOF loss rate for NMB specifically, so you're not being measured against AM-owned losses.</p>
+        <div class="dash-cols-label">Columns used</div>
+        <span class="pill pill-red">HS Job</span><span class="pill pill-red">HS Deal Stage</span><span class="pill pill-red">Termination Stage</span><span class="pill pill-red">HS Attribution</span>
+      </div>
+      <div class="dash-card" style="border-top:3px solid var(--amber);">
+        <span class="dash-badge badge-amber">Build third · Weekly view</span>
+        <div class="dash-name">Re-engage queue prioritisation</div>
+        <p class="dash-desc">936 NMB re-engage leads — ranked by source quality. Cold calling re-engages float to the top (48.4% meeting rate when fresh). Direct Traffic and Twitter Ads sit at the bottom. Use this as your weekly call-back list.</p>
+        <div class="dash-cols-label">Columns used</div>
+        <span class="pill pill-amber">HS Job</span><span class="pill pill-amber">HS Deal Stage</span><span class="pill pill-amber">HS Attribution</span><span class="pill pill-amber">HS Candidate Start Date</span>
+      </div>
+      <div class="dash-card" style="border-top:3px solid var(--teal);">
+        <span class="dash-badge badge-teal">Build fourth · Source quality</span>
+        <div class="dash-name">Source quality scorecard</div>
+        <p class="dash-desc">NMB meeting rate vs TOF loss rate side-by-side per attribution channel. One view that tells you and your manager which channels are worth pursuing and which are generating dead weight at the top of your funnel.</p>
+        <div class="dash-cols-label">Columns used</div>
+        <span class="pill pill-teal">HS Job</span><span class="pill pill-teal">HS Attribution</span><span class="pill pill-teal">HS Deal Stage</span><span class="pill pill-teal">Termination Stage</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: Build order -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">05</span><h2>Build order</h2></div>
+    <p class="sec-note">Six steps in sequence. Skills before dashboards — always.</p>
+
+    <div class="build-order">
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-green">1</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Confirm data source & tool <span class="btag tag-green">Prerequisite</span></div>
+          <div class="build-desc">Live HubSpot API or CSV export? Dashboard tool? Locked before anything else — every downstream decision depends on it.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-purple">2</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Write the three markdown skills <span class="btag n-purple">Skills</span></div>
+          <div class="build-desc">Write <code>sdr_data_map.md</code>, <code>sdr_weekly_report.md</code>, and <code>sdr_new_data.md</code>. The data map must establish that the primary filter is always <strong>HS Job = "New Meeting Booked"</strong> before analysing any deal stage. Without this, your numbers include AM-owned deals and your TOF rate looks far worse than it actually is.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-purple">3</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Build Dashboard 1 — New meetings booked & no-shows <span class="btag n-purple">Core</span></div>
+          <div class="build-desc">Meeting Scheduled, No-show, show-up rate, Links Sent — all NMB job, filtered to your HS Deal Owner. This is the dashboard you check daily and report from weekly. Get manager sign-off before building anything else.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-purple">4</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Build Dashboard 2 — Closed Lost TOF tracker <span class="btag n-purple">Core</span></div>
+          <div class="build-desc">239 NMB TOF losses by source, week-over-week. Isolating NMB here is critical — the full dataset has 548 TOF losses but 309 of those are other job types. Your actual SDR TOF number is 239.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-teal">5</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Build Dashboards 3 & 4 — Re-engage queue + source quality <span class="btag n-teal">Expand</span></div>
+          <div class="build-desc">936 NMB re-engage leads prioritised by source quality, and the source quality scorecard (meeting rate vs TOF rate per channel). Build once Dashboards 1 and 2 are stable.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-left"><div class="build-num n-coral">6</div><div class="build-line"></div></div>
+        <div class="build-content">
+          <div class="build-title">Operationalize — weekly refresh rhythm <span class="btag n-coral">Ongoing</span></div>
+          <div class="build-desc">Export → validate via <code>sdr_new_data.md</code> → generate report via <code>sdr_weekly_report.md</code> → refresh all four dashboards. Target under 10 minutes weekly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Skills -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">06</span><h2>Markdown skills to write</h2></div>
+    <p class="sec-note">Three <code>.md</code> files. Written once before any dashboard is built. Pasted into Claude whenever you're working with new data — they carry all the column rules so you never re-explain the NMB filter or the stage groupings.</p>
+
+    <div class="skill-card">
+      <div class="skill-hd">
+        <span style="font-size:15px;">📄</span>
+        <span class="skill-fn">sdr_data_map.md</span>
+        <span class="skill-title">— Column rules & SDR filter definitions</span>
+      </div>
+      <div class="skill-body">
+        <div>
+          <p class="sk-label">What to write in it</p>
+          <ul class="sk-list">
+            <li><strong>Primary filter rule:</strong> always apply HS Job = "New Meeting Booked" first. All SDR metrics are NMB-scoped unless explicitly stated otherwise.</li>
+            <li><strong>Stage groupings:</strong> Active (Meeting Scheduled, Links Sent, To Reach Out, No-show) / Monitor (Re-engage, Check-in Needed) / Lost (Closed Lost TOF, Closed Lost MOF, Closed Lost)</li>
+            <li><strong>TOF scope:</strong> use Termination Stage = TOF for TOF losses — not HS Deal Stage name</li>
+            <li>Show-up rate formula: Meeting Scheduled ÷ (Meeting Scheduled + No-show)</li>
+            <li>NMB TOF loss rate: Closed Lost TOF NMB ÷ total NMB records</li>
+            <li>Known quirk: "Re-engage" and "Re-Engage" — merge these as one group</li>
+            <li>Columns to ignore: all Ashby, Deel, All Sales (NMB has no All Sales data)</li>
+          </ul>
+        </div>
+        <div>
+          <p class="sk-label">How to use it</p>
+          <p class="sk-plabel">Start every Claude session with this:</p>
+          <div class="sk-prompt">Read sdr_data_map.md. Load this export. Apply HS Job = "New Meeting Booked" as the primary filter for all SDR metrics. Flag any new HS Job values or HS Deal Stage values not in the map.</div>
+          <p class="sk-note">Without the NMB filter, your meeting count looks like 368 (all jobs) instead of 300, and your TOF rate includes 309 losses from AM-owned deals. The NMB filter is the single most important rule in this skill.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-hd">
+        <span style="font-size:15px;">📄</span>
+        <span class="skill-fn">sdr_weekly_report.md</span>
+        <span class="skill-title">— Weekly standup format</span>
+      </div>
+      <div class="skill-body">
+        <div>
+          <p class="sk-label">What to write in it</p>
+          <ul class="sk-list">
+            <li>Row format: metric / this week / last week / delta</li>
+            <li>Row 1: New meetings booked (NMB, Meeting Scheduled)</li>
+            <li>Row 2: No-shows (NMB only)</li>
+            <li>Row 3: Show-up rate %</li>
+            <li>Row 4: Closed Lost TOF — NMB only (not the full 548)</li>
+            <li>Row 5: Re-engage queue — NMB count (936)</li>
+            <li>Row 6: Top source this week by meeting rate</li>
+            <li>Note on Closed Lost: clearly label NMB vs total so manager sees the right number</li>
+          </ul>
+        </div>
+        <div>
+          <p class="sk-label">How to use it</p>
+          <p class="sk-plabel">Every Monday:</p>
+          <div class="sk-prompt">Using sdr_weekly_report.md as the format and sdr_data_map.md for column rules, generate my weekly SDR report from this export. Previous week: [paste]. Output a table I can paste into Slack.</div>
+          <p class="sk-note">Confirm the six metrics with your manager first. Once agreed and written into the skill, the format locks — no drift week to week.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-hd">
+        <span style="font-size:15px;">📄</span>
+        <span class="skill-fn">sdr_new_data.md</span>
+        <span class="skill-title">— New export validation checklist</span>
+      </div>
+      <div class="skill-body">
+        <div>
+          <p class="sk-label">What to write in it</p>
+          <ul class="sk-list">
+            <li>Total row count baseline: 3,953</li>
+            <li>NMB job count baseline: 1,505 — flag if it drops</li>
+            <li>Meeting Scheduled NMB baseline: 300</li>
+            <li>No-show baseline: 9 (100% NMB — alert if non-NMB no-shows appear)</li>
+            <li>Closed Lost TOF NMB baseline: 239</li>
+            <li>Stage duplicate check: "Re-engage" vs "Re-Engage" — merge before counting</li>
+            <li>New HS Job values? List for review — could be new roles the team is filling</li>
+            <li>New HS Deal Stage values? Flag before dashboard update</li>
+          </ul>
+        </div>
+        <div>
+          <p class="sk-label">How to use it</p>
+          <p class="sk-plabel">First step with any new CSV:</p>
+          <div class="sk-prompt">Follow sdr_new_data.md. New export attached. Previous: 3,953 rows, 1,505 NMB records, 300 Meeting Scheduled NMB, 9 No-shows. Run every check and give me pass/fail before anything else.</div>
+          <p class="sk-note">If NMB count drops unexpectedly, the job field may have been renamed upstream. That would break every filter in your dashboards simultaneously — catch it here first.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: New data flow -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">07</span><h2>How new data flows through the system</h2></div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-bubble fb-purple">01</div>
+        <div class="flow-name">Export arrives</div>
+        <div class="flow-sub">HubSpot CSV or API pull</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-bubble fb-teal">02</div>
+        <div class="flow-name">Validate</div>
+        <div class="flow-sub"><code style="font-size:10px;">sdr_new_data.md</code> — NMB count, stage baselines, duplicates</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-bubble fb-amber">03</div>
+        <div class="flow-name">Weekly report</div>
+        <div class="flow-sub"><code style="font-size:10px;">sdr_weekly_report.md</code> — NMB-filtered, Slack-ready</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-bubble fb-green">04</div>
+        <div class="flow-name">Refresh</div>
+        <div class="flow-sub">All four dashboards updated from clean data</div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+      <p style="font-size:13px;font-weight:600;margin-bottom:12px;">What the skills prevent</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Risk</th><th>Without the skill</th><th>Caught by</th></tr></thead>
+          <tbody>
+            <tr><td style="font-size:12px;">Meeting count uses all jobs (368) instead of NMB only (300)</td><td style="font-size:12px;color:var(--red);">You're credited for meetings you didn't book</td><td style="font-size:12px;color:var(--teal);">sdr_data_map — NMB filter rule</td></tr>
+            <tr><td style="font-size:12px;">TOF loss count uses all jobs (548) instead of NMB (239)</td><td style="font-size:12px;color:var(--red);">Your loss rate looks 2× worse than reality</td><td style="font-size:12px;color:var(--teal);">sdr_data_map — NMB filter + TOF rule</td></tr>
+            <tr><td style="font-size:12px;">"Re-engage" vs "Re-Engage" duplicate stage</td><td style="font-size:12px;color:var(--text-mid);">Re-engage queue undercounted</td><td style="font-size:12px;color:var(--teal);">sdr_new_data checklist</td></tr>
+            <tr><td style="font-size:12px;">HS Job value renamed upstream</td><td style="font-size:12px;color:var(--red);">NMB filter returns zero records — dashboards break silently</td><td style="font-size:12px;color:var(--teal);">sdr_new_data — NMB count baseline</td></tr>
+            <tr><td style="font-size:12px;">New HS Deal Stage added by ops</td><td style="font-size:12px;color:var(--text-mid);">Stage miscounted or ignored</td><td style="font-size:12px;color:var(--teal);">sdr_new_data checklist</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 8: Phased task plan -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">08</span><h2>Phased task plan</h2></div>
+
+    <div class="phase">
+      <div class="phase-hd"><span class="phase-wk">Week 1</span><span class="phase-name">Decisions + write the three skills</span><span class="phase-tag tag-green">Steps 1–2</span></div>
+      <div class="phase-body">
+        <ul class="task-list">
+          <li class="task"><div class="task-check"></div><div class="task-label">Confirm data source — live HubSpot or CSV export?<span>Who exports, when, and where does the file land?</span></div><span class="task-owner">SDR + RevOps</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Confirm dashboard tool with manager</div><span class="task-owner">SDR + Manager</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Agree the 6 weekly report metrics with manager before writing the skill<span>Suggested: meetings booked (NMB), no-shows, show-up rate, TOF losses (NMB), re-engage queue (NMB), top source by meeting rate.</span></div><span class="task-owner">SDR + Manager</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Write <code>sdr_data_map.md</code> — NMB filter rule at the top, stage groupings, formulas, known quirks</div><span class="task-skill">skill: sdr_data_map</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Write <code>sdr_weekly_report.md</code> — agreed 6-metric format</div><span class="task-skill">skill: sdr_weekly_report</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Write <code>sdr_new_data.md</code> — baselines: 3,953 rows / 1,505 NMB / 300 meetings / 9 no-shows / 239 TOF</div><span class="task-skill">skill: sdr_new_data</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-hd"><span class="phase-wk">Week 2</span><span class="phase-name">Build Dashboards 1 & 2</span><span class="phase-tag tag-purple">Steps 3–4</span></div>
+      <div class="phase-body">
+        <ul class="task-list">
+          <li class="task"><div class="task-check"></div><div class="task-label">Dashboard 1 — meetings booked & no-shows: NMB filter applied, show-up rate calculated, filtered by HS Deal Owner<span>Verify: meeting count should be 300 (NMB), not 368 (all jobs). If it shows 368, the NMB filter isn't applied.</span></div><span class="task-owner">SDR</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Dashboard 2 — Closed Lost TOF: 239 NMB losses by source, week-over-week trend<span>Verify: TOF count should be 239 (NMB), not 548 (all jobs). Use Termination Stage = TOF as the filter, not HS Deal Stage name.</span></div><span class="task-owner">SDR</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Validate both against sdr_new_data.md before manager review</div><span class="task-skill">skill: sdr_new_data</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Manager sign-off on Dashboards 1 & 2</div><span class="task-owner">SDR + Manager</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-hd"><span class="phase-wk">Week 3</span><span class="phase-name">Build Dashboards 3 & 4</span><span class="phase-tag tag-amber">Step 5</span></div>
+      <div class="phase-body">
+        <ul class="task-list">
+          <li class="task"><div class="task-check"></div><div class="task-label">Dashboard 3 — re-engage queue: 936 NMB leads ranked by source meeting rate<span>Cold calling re-engages at top (48.4% meeting rate when fresh). Twitter Ads and Reddit Ads at bottom (near 0% meeting rate for NMB).</span></div><span class="task-owner">SDR</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Dashboard 4 — source quality scorecard: NMB meeting rate vs TOF rate per attribution channel<span>One view your manager can use to evaluate lead quality by channel. Cold calling (48.4% meeting / 20.6% TOF) vs Meta Ads (15% / 17.2%).</span></div><span class="task-owner">SDR</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-hd"><span class="phase-wk">Week 4</span><span class="phase-name">Operationalize</span><span class="phase-tag tag-teal">Step 6</span></div>
+      <div class="phase-body">
+        <ul class="task-list">
+          <li class="task"><div class="task-check"></div><div class="task-label">Run the full weekly routine end-to-end — time it, target under 10 minutes</div><span class="task-skill">skills: all three</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Set data refresh schedule — auto if live, calendar reminder if CSV</div><span class="task-owner">SDR + RevOps</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Update NMB baseline in <code>sdr_new_data.md</code> each month as records grow</div><span class="task-skill">skill: sdr_new_data</span></li>
+          <li class="task"><div class="task-check"></div><div class="task-label">Review source quality scorecard monthly — is cold calling still the top converter? Has a new attribution source appeared?</div><span class="task-owner">SDR + Manager</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 9: Open decisions -->
+  <div class="section">
+    <div class="sec-hd"><span class="sec-num">09</span><h2>Open decisions before you build</h2></div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+      <div class="decision-row"><div class="d-bullet" style="background:var(--purple);"></div><div class="d-text"><strong>Dashboard tool</strong> — HubSpot native, Looker Studio, or other? Determines how the HS Job filter is applied and whether NMB scoping is a simple dropdown or requires a calculated field.</div></div>
+      <div class="decision-row"><div class="d-bullet" style="background:var(--teal);"></div><div class="d-text"><strong>Live vs CSV</strong> — Live connection means NMB count and meeting stages update in real time. CSV means the validation checklist runs every time before the dashboards are refreshed.</div></div>
+      <div class="decision-row"><div class="d-bullet" style="background:var(--amber);"></div><div class="d-text"><strong>No-show stage usage</strong> — Only 9 No-show records in 3,953 rows, all NMB. Is this stage actively used by everyone on the team, or mostly ignored? If ignored, show-up rate is being underestimated. Worth a quick check with your manager before publishing that metric.</div></div>
+      <div class="decision-row"><div class="d-bullet" style="background:var(--red);"></div><div class="d-text"><strong>Deal Owner deduplication</strong> — Deactivated user names appear in HS Deal Owner. Confirm which name maps to you before building the personal filter — a deactivated version of your name would exclude your own records from every dashboard.</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Scale Army · SDR Dashboard Project Plan · v5</span>
+    <span>3,953 records · NMB job: 1,505 · 4 dashboards · 3 skills · HS Job + HS Deal Stage</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,25 +1,59 @@
-# sdr_data_map.md — Column rules & SDR filter definitions
+# Skill: `sdr_data_map.md` — Sales deal data map
 
-## Primary filter rule
-Always apply HS Job = "New Meeting Booked" first. All SDR metrics are NMB-scoped unless explicitly stated otherwise.
+**Purpose:** Define the fields that matter for deal progression, source performance, and pipeline health.  
+**Audience:** You + Claude.  
+**Last updated:** [Date]
 
-## Stage groupings
-- **Active** (You own — active work): Meeting Scheduled, Links Sent, To Reach Out, No-show
-- **Monitor** (You monitor — warm pipeline): Re-engage, Check-in Needed, Search Paused
-- **Lost** (You report on — lost): Closed Lost TOF, Closed Lost MOF, Closed Lost
+---
 
-## TOF scope
-Use Termination Stage = TOF for TOF losses — not HS Deal Stage name.
+## Use only these fields
 
-## Formulas
-- Show-up rate: Meeting Scheduled ÷ (Meeting Scheduled + No-show)
-- NMB TOF loss rate: Closed Lost TOF NMB ÷ total NMB records
+### `All Sales Status` 
+- **Meaning:** Final outcome of a deal that reached All Sales record
+- **Why it matters:** **PRIMARY METRIC** — This is where you track won vs lost deals
+- **Relevant values:** Active, Won, Lost, Closed, Paused, etc. (exact values depend on your system)
 
-## Known quirks
-- "Re-engage" and "Re-Engage" — merge these as one group
+### `HS Deal Stage`
+- **Meaning:** Current pipeline stage from HubSpot
+- **Why it matters:** Shows where deals are in the process (early, mid, advanced)
+- **Relevant values:** Active, Interview Block, Candidates Sent to Clients, Letter of Intent, MSA Signed, etc.
 
-## Columns to ignore
-- All Ashby, Deel, All Sales (NMB has no All Sales data)
+### `HS Attribution`
+- **Meaning:** Lead source or channel
+- **Why it matters:** Use it to compare which sources produce deals that actually close
+- **Common values:** Direct Sales, Referral, Meta Ads, Direct Traffic, Twitter Ads, LinkedIn Ads, Cold Calling, Conference, etc.
 
-## Usage
-Start every Claude session with: "Read sdr_data_map.md. Load this export. Apply HS Job = "New Meeting Booked" as the primary filter for all SDR metrics. Flag any new HS Job values or HS Deal Stage values not in the map."
+### `All Sales Account Manager`
+- **Meaning:** Sales owner on the account
+- **Why it matters:** Filter the dashboard to your personal or team pipeline
+
+### `All Sales Start Date`
+- **Meaning:** When the deal entered All Sales (was created)
+- **Why it matters:** Use for deal timing, trending, and velocity analysis
+
+### `All Sales End Date`
+- **Meaning:** When the deal closed, won, or was terminated
+- **Why it matters:** Use for conversion timing, time-to-close, and loss trend analysis
+
+---
+
+## What this file does NOT track
+
+- Candidates or placements
+- Show-up rate or rescheduling (requires separate calendar data)
+- Recruitment-related metrics
+
+**Focus:** Deals that became All Sales records. Leads that never reached All Sales are not included in deal analysis.
+
+---
+
+## How to use this file
+
+Every time you load a new export, paste this prompt first:
+
+```
+Read sdr_data_map.md first, then load this export.
+Focus on All Sales Status as the primary metric.
+Only use the fields listed above.
+If the export schema changes, flag it before proceeding.
+```
